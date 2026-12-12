@@ -1,0 +1,15 @@
+{
+  "name": "rebond-de-combat",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Combat de boules armées où le joueur choisit la direction de ses rebonds.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

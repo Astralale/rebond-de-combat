@@ -1,0 +1,14 @@
+// Configuration Cloudflare. Déploiement : npm run deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rebond-de-combat",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+
+  // Fichiers du jeu servis tels quels ; le Worker ne reçoit que ce qui n'est pas un fichier (/ws/...).
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+
+  // Une classe Durable Object « Room » : une instance par code de salle.
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
