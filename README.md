@@ -75,16 +75,14 @@ Protocole détaillé : en-tête de `public/js/core/protocol.js`.
 
 ## Déploiement continu
 
-Chaque push sur `main` lance `.github/workflows/deploy.yml` sur GitHub Actions :
-les tests tournent, puis, s'ils passent, le jeu est déployé sur Cloudflare.
-Une pull request ne lance que les tests. Le bouton « Run workflow » redéploie à la main.
+- **Tests** : GitHub Actions (`.github/workflows/ci.yml`) les lance à chaque push et pull request.
+- **Production** : Cloudflare Workers Builds est relié au dépôt GitHub. À chaque push sur `main`,
+  Cloudflare récupère le code, exécute la commande de build `npm ci && npm test`, puis
+  `npx wrangler deploy`. Si un test échoue, le build échoue et la production ne change pas.
 
-Secrets à définir dans le dépôt GitHub (Settings → Secrets and variables → Actions) :
-
-| Secret | Où le trouver |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → modèle « Edit Cloudflare Workers » |
-| `CLOUDFLARE_ACCOUNT_ID` | `npx wrangler whoami`, ou la page Workers & Pages du tableau de bord |
+Aucun jeton API n'est stocké dans GitHub : l'accès passe par l'application GitHub de Cloudflare,
+autorisée une fois sur ce seul dépôt. Historique et journaux des builds : tableau de bord
+Cloudflare, Workers & Pages, rebond-de-combat, onglet Deployments.
 
 ## La mécanique de rebond
 

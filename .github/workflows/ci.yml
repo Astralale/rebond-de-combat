@@ -1,0 +1,31 @@
+# Intégration continue : les tests tournent à chaque push et chaque pull request.
+# Le déploiement est fait par Cloudflare Workers Builds, branché sur ce dépôt
+# (il relance les tests avant de déployer : voir README, « Déploiement continu »).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Un nouveau push annule les tests encore en cours sur la même branche.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
