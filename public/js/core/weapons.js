@@ -11,10 +11,14 @@ export const WEAPONS = {
   },
   lance: {
     name: 'Lance', color: '#2f9bff',
-    desc: 'Très longue portée. La lance s’allonge à chaque coup porté.',
+    desc: 'Très longue portée. À chaque coup : +5 de portée et +0,5 dégât (la lame gagne +1).',
     spin: 2.5, length: 72, thickness: 4, damage: 4, blades: 1,
-    onHit: (b) => { b.length = Math.min(130, b.length + 6); },
-    stat: (b) => `Portée ${Math.round(b.length)}`,
+    // Gagne en portée ET en dégâts, mais ses dégâts montent deux fois moins vite que la lame.
+    onHit: (b) => {
+      b.length = Math.min(130, b.length + 5);
+      b.damage = Math.round((b.damage + 0.5) * 10) / 10;
+    },
+    stat: (b) => `Portée ${Math.round(b.length)} · Dégâts ${b.damage.toLocaleString('fr-FR')}`,
   },
   dagues: {
     name: 'Dagues', color: '#f5b51c',

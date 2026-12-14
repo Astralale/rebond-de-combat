@@ -20,7 +20,7 @@ export function createEffects() {
     hit(e, match) {
       const color = WEAPONS[match.balls[e.attacker].kind].color;
       fx.flash[e.victim] = 0.15;
-      fx.texts.push({ x: e.x, y: e.y, text: `-${e.damage}`, life: 0.9, color });
+      fx.texts.push({ x: e.x, y: e.y, text: `-${e.damage.toLocaleString('fr-FR')}`, life: 0.9, color });
       burst(e.x, e.y, color, 10 + e.damage * 2, 260);
       fx.hitstop = Math.min(0.12, 0.04 + e.damage * 0.008);
       fx.shake = Math.min(14, 4 + e.damage);

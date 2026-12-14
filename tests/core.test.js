@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { FIXED_DT, BASE_SPEED } from '../public/js/core/config.js';
 import { planBounce, applyBounce, speedFactor } from '../public/js/core/bounce.js';
 import { createMatch, stepMatch } from '../public/js/core/match.js';
-import { WEAPON_KINDS } from '../public/js/core/weapons.js';
+import { WEAPONS, WEAPON_KINDS } from '../public/js/core/weapons.js';
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≠ ${b}`);
 
@@ -65,4 +65,13 @@ test('déterminisme : même graine, même combat', () => {
   assert.equal(a.winner, b.winner);
   assert.equal(a.time, b.time);
   assert.deepEqual(a.balls.map((x) => x.hp), b.balls.map((x) => x.hp));
+});
+
+test('la lance gagne portée et dégâts, mais moins de dégâts que la lame', () => {
+  const lame = { damage: WEAPONS.lame.damage, length: WEAPONS.lame.length, hits: 0 };
+  const lance = { damage: WEAPONS.lance.damage, length: WEAPONS.lance.length, hits: 0 };
+  for (let i = 0; i < 10; i++) { WEAPONS.lame.onHit(lame); WEAPONS.lance.onHit(lance); }
+  assert.equal(lame.damage - WEAPONS.lame.damage, 10);
+  assert.equal(lance.damage - WEAPONS.lance.damage, 5);
+  assert.ok(lance.length > WEAPONS.lance.length);
 });
