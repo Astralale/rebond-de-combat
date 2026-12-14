@@ -92,5 +92,12 @@ Cloudflare, Workers & Pages, rebond-de-combat, onglet Deployments.
 
 ## Ajouter une boule
 
-1. Une entrée dans `public/js/core/weapons.js` (stats, `onHit`, `stat`).
+1. Une entrée dans `public/js/core/weapons.js` : stats, `onHit`, `stat`, et au besoin les crochets
+   `init`, `onBounce`, `strikeDamage`, `update` (effet continu) ou `ranged` (projectiles).
 2. Un peintre de sprite dans `public/js/view/sprites.js`.
+3. Vérifier l'équilibre : `node tools/balance.js` fait s'affronter toutes les paires (sans visée,
+   les deux côtés, plusieurs graines) et liste les duels hors de 35-65 % de victoires.
+
+Les dix boules se rangent en quatre familles de montée en puissance : gain fixe à chaque coup
+(lame, lance, dagues, marteau, ressort, fouet), boule de neige par projectile (arc, cristal),
+gain multiplicatif (fronde) et gain continu avec le temps (lierre).

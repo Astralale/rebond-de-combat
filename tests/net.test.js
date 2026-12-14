@@ -46,7 +46,7 @@ test('l\'état encodé passe par JSON sans perte de structure', () => {
 
 test('interpolation : position à mi-chemin entre deux états', () => {
   const buf = createSnapshotBuffer();
-  const state = (time, x) => ({ time, winner: null, arrows: [], balls: [{ x, y: 0, angle: 0 }, { x: 0, y: 0, angle: 0 }] });
+  const state = (time, x) => ({ time, winner: null, projectiles: [], balls: [{ x, y: 0, angle: 0 }, { x: 0, y: 0, angle: 0 }] });
   buf.reset(state(0, 0));
   buf.push(state(0.05, 10), [], 100.05);  // horloge locale = serveur + 100 s
   buf.push(state(0.10, 20), [{ type: 'hit', t: 0.1 }], 100.10);

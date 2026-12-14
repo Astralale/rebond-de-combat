@@ -75,3 +75,57 @@ test('la lance gagne portée et dégâts, mais moins de dégâts que la lame', (
   assert.equal(lance.damage - WEAPONS.lance.damage, 5);
   assert.ok(lance.length > WEAPONS.lance.length);
 });
+
+// ---------- boules et montées en puissance ----------
+
+const fresh = (kind) => createMatch([kind, 'lame'], 1).balls[0];
+
+test('chaque boule a les champs obligatoires', () => {
+  for (const k of WEAPON_KINDS) {
+    const w = WEAPONS[k];
+    for (const f of ['name', 'color', 'desc', 'spin', 'length', 'thickness', 'damage', 'blades', 'onHit', 'stat']) {
+      assert.ok(w[f] !== undefined, `${k}.${f}`);
+    }
+    assert.equal(typeof w.stat(fresh(k)), 'string');
+  }
+});
+
+test('ressort : se charge sur un rebond à 100 %, pas à 50 %, et se vide en frappant', () => {
+  const b = fresh('ressort');
+  WEAPONS.ressort.onBounce(b, 1); WEAPONS.ressort.onBounce(b, 0.5);
+  assert.equal(b.charge, 1);
+  assert.equal(WEAPONS.ressort.strikeDamage(b), WEAPONS.ressort.damage + 1);
+  WEAPONS.ressort.onHit(b);
+  assert.equal(b.charge, 0);
+});
+
+test('fronde : accélère à chaque coup, jusqu’à ×2', () => {
+  const b = fresh('fronde');
+  WEAPONS.fronde.onHit(b);
+  assert.ok(b.baseSpeed > BASE_SPEED);
+  for (let i = 0; i < 50; i++) WEAPONS.fronde.onHit(b);
+  close(b.baseSpeed, BASE_SPEED * 2, 1e-6);
+});
+
+test('fouet : ralentit la victime de 10 %', () => {
+  const b = fresh('fouet'), v = fresh('lame');
+  const before = Math.hypot(v.vx, v.vy);
+  WEAPONS.fouet.onHit(b, v);
+  close(Math.hypot(v.vx, v.vy), before * 0.9, 1e-6);
+});
+
+test('lierre : la traînée s’allonge avec le temps', () => {
+  const m = createMatch(['lierre', 'lame'], 3);
+  for (let i = 0; i < 120 * 3; i++) stepMatch(m, [null, null], FIXED_DT);
+  const early = m.balls[0].vines.length;
+  for (let i = 0; i < 120 * 30 && m.winner === null; i++) stepMatch(m, [null, null], FIXED_DT);
+  assert.ok(m.balls[0].vines.length > early);
+});
+
+test('cristal : un éclat rebondit sur le mur tant qu’il a des rebonds', () => {
+  const m = createMatch(['cristal', 'lame'], 5);
+  m.projectiles.push({ owner: 0, sprite: 'eclat', bounces: 1, damage: 1, x: 2, y: 200, vx: -300, vy: 0 });
+  stepMatch(m, [null, null], 0.02);
+  const shard = m.projectiles.find((p) => p.sprite === 'eclat');
+  assert.ok(shard && shard.vx > 0 && shard.bounces === 0);
+});

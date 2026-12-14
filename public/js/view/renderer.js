@@ -5,9 +5,11 @@ import { WEAPONS } from '../core/weapons.js';
 import { TAU } from '../core/math.js';
 import { bladesOf } from '../core/match.js';
 import { nextWallImpact, planBounce } from '../core/bounce.js';
-import { arrowSprite, blit, weaponSprite } from './sprites.js';
+import { arrowSprite, blit, shardSprite, weaponSprite } from './sprites.js';
 
 const INK = '#1b1426', FLOOR = '#f1ebdd', GRID = '#e2d9c6', RING = '#d8cdb5';
+const VINE = '#2f7d32', LEAF = '#7ed957';
+const PROJECTILES = { fleche: { sprite: arrowSprite, x0: -24 }, eclat: { sprite: shardSprite, x0: -10 } };
 const TRAIL_LENGTH = 14;
 const FONT = '"Lilita One", sans-serif';
 
@@ -59,11 +61,37 @@ export function createRenderer(canvas) {
     outlinedText(`${Math.round(plan.factor * 100)}%`, lx, ly, 18, color, FLOOR);
   }
 
-  function arrows(match) {
-    for (const a of match.arrows) {
-      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(a.vy, a.vx));
-      blit(ctx, arrowSprite(WEAPONS[match.balls[a.owner].kind].color), -24);
+  function projectiles(match) {
+    for (const p of match.projectiles) {
+      const look = PROJECTILES[p.sprite];
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+      blit(ctx, look.sprite(WEAPONS[match.balls[p.owner].kind].color), look.x0);
       ctx.restore();
+    }
+  }
+
+  /** Traînée de ronces du lierre : tige, épines et feuilles en carrés de pixels. */
+  function vines(b) {
+    if (!b.vines?.length) return;
+    ctx.strokeStyle = VINE; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    b.vines.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    b.vines.forEach((p, k) => {
+      if (k % 3) return;
+      ctx.fillStyle = k % 2 ? LEAF : INK;
+      const o = k % 6 ? 4 : -4;
+      ctx.fillRect(Math.round(p.x + o) - 2, Math.round(p.y - o) - 2, 4, 4);
+    });
+  }
+
+  /** Charge du ressort : un carré par point de charge, en arc au-dessus de la boule. */
+  function chargePips(b, color) {
+    for (let k = 0; k < (b.charge ?? 0); k++) {
+      const a = -Math.PI / 2 + (k - (b.charge - 1) / 2) * 0.35;
+      const x = b.x + Math.cos(a) * (b.r + 11), y = b.y + Math.sin(a) * (b.r + 11);
+      ctx.fillStyle = INK; ctx.fillRect(x - 4, y - 4, 8, 8);
+      ctx.fillStyle = color; ctx.fillRect(x - 2, y - 2, 4, 4);
     }
   }
 
@@ -90,6 +118,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = '#ffffff55'; ctx.beginPath(); ctx.arc(b.x - 8, b.y - 9, 7, 0, TAU); ctx.fill();
     ctx.font = `22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = INK; ctx.fillText(Math.ceil(b.hp), b.x, b.y + 1);
+    chargePips(b, color);
     if (isPlayer) {
       ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 6, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
@@ -135,7 +164,8 @@ export function createRenderer(canvas) {
       arena();
       const me = player === null ? null : match.balls[player];
       if (me && me.hp > 0 && match.winner === null) bouncePreview(me, input);
-      arrows(match);
+      match.balls.forEach((b) => { if (b.hp > 0) vines(b); });
+      projectiles(match);
       match.balls.forEach((b, i) => { if (b.hp > 0) ball(b, i, fx.flash[i], i === player); });
       effects(fx);
       if (player !== null && input?.target) crosshair(input.target);

@@ -34,17 +34,24 @@ export function newRoomCode(rng = Math.random) {
 
 const round = (v) => Math.round(v * 100) / 100;
 
+/** Copie sérialisable et arrondie : nombres arrondis, listes de points {x, y} comprises. */
+function compact(obj) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === 'number') out[k] = round(v);
+    else if (Array.isArray(v)) out[k] = v.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+    else out[k] = v;
+  }
+  return out;
+}
+
 /** État compact et sérialisable d'un combat. */
 export function encodeState(match) {
   return {
     time: round(match.time),
     winner: match.winner,
-    balls: match.balls.map((b) => ({
-      kind: b.kind, r: b.r, x: round(b.x), y: round(b.y), vx: round(b.vx), vy: round(b.vy),
-      angle: round(b.angle), hp: b.hp, speedFactor: round(b.speedFactor),
-      spin: round(b.spin), length: b.length, damage: b.damage, arrows: b.arrows, hits: b.hits,
-    })),
-    arrows: match.arrows.map((a) => ({ owner: a.owner, x: round(a.x), y: round(a.y), vx: round(a.vx), vy: round(a.vy) })),
+    balls: match.balls.map(compact),
+    projectiles: match.projectiles.map(compact),
   };
 }
 

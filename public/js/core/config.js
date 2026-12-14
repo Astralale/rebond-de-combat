@@ -9,9 +9,6 @@ export const FIXED_DT = 1 / 120;        // pas de simulation fixe (s)
 export const HIT_COOLDOWN = 0.4;        // délai entre deux touches d'une même arme
 export const CLASH_COOLDOWN = 0.25;     // délai entre deux parades
 
-export const ARROW_SPEED = 560;
-export const VOLLEY_INTERVAL = 1.15;
-export const VOLLEY_SPREAD = 0.18;      // radians entre deux flèches d'une salve
 
 // Mécanique de rebond : facteur = 1 - SLOW_MAX * (angle / π) ^ SLOW_CURVE
 export const SLOW_MAX = 0.75;

@@ -23,8 +23,8 @@ export function createSnapshotBuffer() {
         const bb = b.balls[i];
         return { ...ba, x: lerp(ba.x, bb.x, k), y: lerp(ba.y, bb.y, k), angle: lerp(ba.angle, bb.angle, k) };
       }),
-      // Les flèches vont en ligne droite : on prolonge leur trajectoire depuis l'état a.
-      arrows: a.arrows.map((ar) => ({ ...ar, x: ar.x + ar.vx * (t - a.time), y: ar.y + ar.vy * (t - a.time) })),
+      // Les projectiles vont en ligne droite : on prolonge leur trajectoire depuis l'état a.
+      projectiles: a.projectiles.map((p) => ({ ...p, x: p.x + p.vx * (t - a.time), y: p.y + p.vy * (t - a.time) })),
     };
   }
 

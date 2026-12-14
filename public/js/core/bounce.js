@@ -42,8 +42,9 @@ export function applyBounce(ball, normal, input) {
   if (ball.vx * normal.x + ball.vy * normal.y >= 0) return null;
   const { dir, factor } = planBounce({ x: ball.vx, y: ball.vy }, ball, normal, input);
   ball.speedFactor = factor;
-  ball.vx = dir.x * BASE_SPEED * factor;
-  ball.vy = dir.y * BASE_SPEED * factor;
+  const speed = (ball.baseSpeed ?? BASE_SPEED) * factor;
+  ball.vx = dir.x * speed;
+  ball.vy = dir.y * speed;
   return factor;
 }
 
